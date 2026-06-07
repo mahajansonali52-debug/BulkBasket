@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>BulkBasket - Shop Owner Order App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, 'Segoe UI', sans-serif; }
+        body { background: #f5f5f5; padding: 15px; padding-bottom: 130px; }
+        
+        .header {
+            background: linear-gradient(135deg, #ff7e05, #e05a00);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 { font-size: 1.5rem; }
+        .header p { font-size: 0.8rem; opacity: 0.9; }
+        
+        .login-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .login-section h3 {
+            color: #e05a00;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .login-section input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 2px solid #ffd9b5;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .login-section input:focus { border-color: #ff7e05; }
+        
+        .login-btn {
+            background: #ff7e05;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .owner-name-display {
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        
+        .products-section { display: none; }
+        
+        .product-card {
+            background: white;
+            border-radius: 14px;
+            padding: 12px;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+        
+        .product-name { font-weight: bold; font-size: 1rem; }
+        .product-price { color: #e05a00; font-weight: bold; font-size: 1.1rem; }
+        .product-mrp { font-size: 0.7rem; color: #999; text-decoration: line-through; }
+        
+        .qty-btn {
+            background: #ff7e05;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+        
+        .cart-panel {
+            position: fixed;
+            bottom: 60px;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.15);
+            border-radius: 20px 20px 0 0;
+            z-index: 100;
+            display: none;
+        }
+        
+        .cart-items {
+            max-height: 100px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        .cart-total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e05a00;
+            text-align: right;
+            margin: 8px 0;
+        }
+        
+        .send-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 130px;
+            left: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 30px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        
+        /* Ad Banner Styling */
+        .ad-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            text-align: center;
+            padding: 5px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 999;
+        }
+        
+        .ad-label {
+            font-size: 9px;
+            color: #999;
+            text-align: center;
+        }
+        
+        @media print {
+            .no-print { display: none; }
+            .ad-container { display: none; }
+        }
+    </style>
+    <!-- Google AdMob SDK with YOUR IDs -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3123620947878280"
+        crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div class="header">
+    <h1>🛒 BulkBasket</h1>
+    <p>Shop Owner Order App</p>
+</div>
+
+<div id="loginSection" class="login-section">
+    <h3>🔐 Shop Owner Login</h3>
+    <input type="text" id="loginShopName" placeholder="Shop Name" autocomplete="off">
+    <input type="tel" id="loginPhone" placeholder="Phone Number" autocomplete="off">
+    <button class="login-btn" onclick="login()">Login</button>
+</div>
+
+<div id="productsSection" class="products-section">
+    <div id="ownerDisplay" class="owner-name-display"></div>
+    <div id="productsContainer"></div>
+</div>
+
+<div id="cartPanel" class="cart-panel">
+    <div class="cart-items" id="cartItems">No items added</div>
+    <div class="cart-total" id="cartTotal">Total: ₹0</div>
+    <button class="send-btn" id="sendOrderBtn">Send Order</button>
+</div>
+
+<!-- ==================== AD BANNER AT BOTTOM ==================== -->
+<div class="ad-container">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle"
+        style="display:inline-block;width:320px;height:50px"
+        data-ad-client="ca-pub-3123620947878280"
+        data-ad-slot="3041657961"></ins>
+    <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    // ============================================
+    // GOOGLE APPS SCRIPT URL (Replace with yours)
+    // ============================================
+    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/YOUR_GOOGLE_APPS_SCRIPT_URL/exec";
+    
+    // ============================================
+    // PRODUCTS LIST
+    // ============================================
+    let products = [];
+    let shopPrices = {};
+    let currentShopName = "";
+    let currentPhone = "";
+    let cart = [];
+    let isLoggedIn = false;
+    
+    function loadData() {
+        const savedProducts = localStorage.getItem("bulkbasket_products");
+        if(savedProducts) {
+            products = JSON.parse(savedProducts);
+        } else {
+            products = [
+                { id: 1, name: "Parle G Biscuit", rate: 9, mrp: 10 },
+                { id: 2, name: "Fortune Oil 1L", rate: 125, mrp: 130 },
+                { id: 3, name: "Tata Salt 1kg", rate: 22, mrp: 25 },
+                { id: 4, name: "Maggi Noodles", rate: 12, mrp: 14 },
+                { id: 5, name: "Amul Butter", rate: 52, mrp: 55 },
+                { id: 6, name: "Red Label Tea", rate: 180, mrp: 200 },
+                { id: 7, name: "Surf Excel 1kg", rate: 140, mrp: 150 },
+                { id: 8, name: "Dairy Milk Silk", rate: 75, mrp: 85 }
+            ];
+        }
+        
+        const savedPrices = localStorage.getItem("bulkbasket_shop_prices");
+        if(savedPrices) {
+            shopPrices = JSON.parse(savedPrices);
+        } else {
+            shopPrices = {
+                "Omkar General Store": { 1: 8.5, 2: 120, 3: 21, 4: 11, 5: 50, 6: 175, 7: 135, 8: 72 },
+                "Sai Krupa Kirana": { 1: 8.8, 2: 122, 3: 21.5, 4: 11.5, 5: 51, 6: 178, 7: 138, 8: 74 }
+            };
+        }
+    }
+    
+    function login() {
+        const shopName = document.getElementById("loginShopName").value.trim();
+        const phone = document.getElementById("loginPhone").value.trim();
+        
+        if(!shopName) { showToast("Please enter shop name!", true); return; }
+        if(!phone) { showToast("Please enter phone number!", true); return; }
+        if(phone.length < 10) { showToast("Enter 10 digit phone number!", true); return; }
+        
+        currentShopName = shopName;
+        currentPhone = phone;
+        isLoggedIn = true;
+        
+        localStorage.setItem("bulkbasket_login", JSON.stringify({ shopName: currentShopName, phone: currentPhone }));
+        
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("productsSection").style.display = "block";
+        document.getElementById("cartPanel").style.display = "block";
+        
+        document.getElementById("ownerDisplay").innerHTML = `✅ Welcome, ${currentShopName}! <button class="logout-btn" onclick="logout()">Change</button>`;
+        
+        loadSavedCart();
+        renderProducts();
+        renderCart();
+        showToast(`Welcome ${currentShopName}!`);
+    }
+    
+    function logout() {
+        saveCartToLocal();
+        isLoggedIn = false;
+        currentShopName = "";
+        currentPhone = "";
+        cart = [];
+        
+        document.getElementById("loginSection").style.display = "block";
+        document.getElementById("productsSection").style.display = "none";
+        document.getElementById("cartPanel").style.display = "none";
+        
+        document.getElementById("loginShopName").value = "";
+        document.getElementById("loginPhone").value = "";
+        
+        localStorage.removeItem("bulkbasket_login");
+        localStorage.removeItem("bulkbasket_cart");
+        showToast("Logged out");
+    }
+    
+    function getPriceForShop(productId) {
+        if(shopPrices[currentShopName] && shopPrices[currentShopName][productId]) {
+            return shopPrices[currentShopName][productId];
+        }
+        const product = products.find(p => p.id === productId);
+        return product ? product.rate : 0;
+    }
+    
+    function loadSavedCart() {
+        const savedCart = localStorage.getItem("bulkbasket_cart");
+        if(savedCart) {
+            try {
+                const saved = JSON.parse(savedCart);
+                if(saved.shopName === currentShopName) cart = saved.cart || [];
+            } catch(e) {}
+        }
+    }
+    
+    function saveCartToLocal() {
+        if(currentShopName) {
+            localStorage.setItem("bulkbasket_cart", JSON.stringify({ shopName: currentShopName, cart: cart }));
+        }
+    }
+    
+    function renderProducts() {
+        const container = document.getElementById("productsContainer");
+        container.innerHTML = products.map(product => {
+            const price = getPriceForShop(product.id);
+            const cartItem = cart.find(i => i.id === product.id);
+            const qty = cartItem ? cartItem.qty : 0;
+            return `
+                <div class="product-card">
+                    <div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">₹${price}</div>
+                        <div class="product-mrp">MRP: ₹${product.mrp}</div>
+                    </div>
+                    <div>
+                        <button class="qty-btn" onclick="updateQty(${product.id}, -1)">-</button>
+                        <span style="margin:0 10px; font-size:1.2rem;">${qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${product.id}, 1)">+</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+    
+    function updateQty(productId, change) {
+        const product = products.find(p => p.id === productId);
+        const price = getPriceForShop(productId);
+        const existing = cart.find(i => i.id === productId);
+        
+        if(existing) {
+            const newQty = existing.qty + change;
+            if(newQty <= 0) cart = cart.filter(i => i.id !== productId);
+            else existing.qty = newQty;
+        } else if(change > 0) {
+            cart.push({ id: productId, name: product.name, qty: change, rate: price });
+        }
+        
+        saveCartToLocal();
+        renderProducts();
+        renderCart();
+    }
+    
+    function renderCart() {
+        const container = document.getElementById("cartItems");
+        let total = 0;
+        
+        if(cart.length === 0) container.innerHTML = "No items added";
+        else {
+            container.innerHTML = cart.map(item => {
+                const itemTotal = item.rate * item.qty;
+                total += itemTotal;
+                return `${item.name} x${item.qty} = ₹${itemTotal}`;
+            }).join("<br>");
+        }
+        document.getElementById("cartTotal").innerHTML = `Total: ₹${total}`;
+        return total;
+    }
+    
+    function showToast(message, isError = false) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.style.backgroundColor = isError ? "#dc3545" : "#28a745";
+        toast.style.opacity = "1";
+        setTimeout(() => { toast.style.opacity = "0"; }, 3000);
+    }
+    
+    async function sendOrder() {
+        if(!isLoggedIn) { showToast("Please login first!", true); return; }
+        if(cart.length === 0) { showToast("Add items to cart!", true); return; }
+        
+        let total = 0;
+        let orderText = "";
+        cart.forEach(item => {
+            const itemTotal = item.rate * item.qty;
+            total += itemTotal;
+            orderText += `${item.name} x${item.qty} @ ₹${item.rate} = ₹${itemTotal}\n`;
+        });
+        
+        const orderData = { shopName: currentShopName, phone: currentPhone, orderText: orderText, total: total, date: new Date().toLocaleString() };
+        showToast("Sending order...");
+        
+        try {
+            await fetch(GOOGLE_SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(orderData) });
+            showToast("Order sent successfully!");
+            
+            const whatsappText = `🛒 *NEW ORDER*%0A%0A🏪 Shop: ${currentShopName}%0A📞 Phone: ${currentPhone}%0A------------------%0A${encodeURIComponent(orderText)}%0A------------------%0A💰 Total: ₹${total}%0A%0A🙏 BulkBasket`;
+            window.open(`https://wa.me/919422074095?text=${whatsappText}`, '_blank');
+            
+            cart = [];
+            saveCartToLocal();
+            renderProducts();
+            renderCart();
+        } catch(error) { showToast("Check internet connection!", true); }
+    }
+    
+    function checkSavedLogin() {
+        const savedLogin = localStorage.getItem("bulkbasket_login");
+        if(savedLogin) {
+            try {
+                const login = JSON.parse(savedLogin);
+                if(login.shopName && login.phone) {
+                    document.getElementById("loginShopName").value = login.shopName;
+                    document.getElementById("loginPhone").value = login.phone;
+                    setTimeout(() => login(), 100);
+                }
+            } catch(e) {}
+        }
+    }
+    
+    document.getElementById("sendOrderBtn").addEventListener("click", sendOrder);
+    loadData();
+    checkSavedLogin();
+</script>
+</body>
+</html>
